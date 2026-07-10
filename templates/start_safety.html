@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Start Safety Mode - SafeRoute AI
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡 SafeRoute AI
+    </div>
+
+
+    <nav>
+
+        <a href="/dashboard">
+            Dashboard
+        </a>
+
+        <a href="/profile">
+            Emergency Contacts
+        </a>
+
+        <a href="/responder">
+            Responder
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<section class="safety-page">
+
+
+    <div class="safety-form-card">
+
+
+        <div class="safety-icon">
+            🛡️
+        </div>
+
+
+        <p class="small-title">
+            PROACTIVE SAFETY MODE
+        </p>
+
+
+        <h1>
+            Start Safe Journey
+        </h1>
+
+
+        <p class="safety-description">
+
+            Enter your destination and expected safe arrival time.
+
+            SafeRoute AI will monitor your safety check-in.
+
+        </p>
+
+
+
+        <form action="/start-safety"
+              method="POST"
+              id="safetyForm">
+
+
+            <label>
+                Destination
+            </label>
+
+
+            <input
+                type="text"
+                name="destination"
+                placeholder="Example: Home"
+                required
+            >
+
+
+
+            <label>
+                Expected Safe Arrival Time
+            </label>
+
+
+            <input
+                type="datetime-local"
+                name="expected_safe_time"
+                required
+            >
+
+
+
+            <input
+                type="hidden"
+                name="latitude"
+                id="latitude"
+            >
+
+
+            <input
+                type="hidden"
+                name="longitude"
+                id="longitude"
+            >
+
+
+            <input
+                type="hidden"
+                name="accuracy"
+                id="accuracy"
+            >
+
+
+
+            <div class="location-capture-box">
+
+
+                <h3>
+                    📍 Journey Location
+                </h3>
+
+
+                <p id="locationStatus">
+
+                    Waiting to capture your location...
+
+                </p>
+
+
+                <p id="accuracyStatus">
+
+                    Location accuracy not available yet.
+
+                </p>
+
+
+                <button
+                    type="button"
+                    class="location-button"
+                    onclick="captureLocation()">
+
+                    📍 Capture My Current Location
+
+                </button>
+
+
+            </div>
+
+
+
+            <button
+                type="submit"
+                class="full-button"
+                id="startJourneyButton">
+
+                START SAFE JOURNEY
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+
+</section>
+
+
+
+<script>
+
+
+function captureLocation() {
+
+
+    const locationStatus =
+        document.getElementById("locationStatus");
+
+
+    const accuracyStatus =
+        document.getElementById("accuracyStatus");
+
+
+    locationStatus.innerHTML =
+        "⏳ Requesting the best available device location...";
+
+
+    accuracyStatus.innerHTML =
+        "Checking location accuracy...";
+
+
+
+    if (!navigator.geolocation) {
+
+
+        locationStatus.innerHTML =
+            "❌ Geolocation is not supported by this browser.";
+
+
+        accuracyStatus.innerHTML =
+            "Accuracy unavailable.";
+
+
+        return;
+
+    }
+
+
+
+    navigator.geolocation.getCurrentPosition(
+
+
+        function(position) {
+
+
+            const latitude =
+                position.coords.latitude;
+
+
+            const longitude =
+                position.coords.longitude;
+
+
+            const accuracy =
+                Math.round(position.coords.accuracy);
+
+
+
+            document.getElementById("latitude").value =
+                latitude;
+
+
+            document.getElementById("longitude").value =
+                longitude;
+
+
+            document.getElementById("accuracy").value =
+                accuracy;
+
+
+
+            locationStatus.innerHTML =
+
+                "✅ Location captured successfully";
+
+
+            accuracyStatus.innerHTML =
+
+                "🎯 Reported accuracy: approximately ±"
+                + accuracy
+                + " meters";
+
+
+        },
+
+
+        function(error) {
+
+
+            let message;
+
+
+            if (error.code === 1) {
+
+                message =
+                    "Location permission was denied.";
+
+            }
+
+
+            else if (error.code === 2) {
+
+                message =
+                    "Device location is currently unavailable.";
+
+            }
+
+
+            else if (error.code === 3) {
+
+                message =
+                    "Location request timed out.";
+
+            }
+
+
+            else {
+
+                message =
+                    "Unable to capture location.";
+
+            }
+
+
+
+            locationStatus.innerHTML =
+
+                "❌ " + message;
+
+
+            accuracyStatus.innerHTML =
+
+                "Accuracy unavailable.";
+
+
+        },
+
+
+        {
+
+            enableHighAccuracy: true,
+
+            timeout: 20000,
+
+            maximumAge: 0
+
+        }
+
+
+    );
+
+}
+
+
+
+document
+    .getElementById("safetyForm")
+    .addEventListener(
+        "submit",
+        function(event) {
+
+
+            const latitude =
+                document.getElementById("latitude").value;
+
+
+            const longitude =
+                document.getElementById("longitude").value;
+
+
+
+            if (!latitude || !longitude) {
+
+
+                event.preventDefault();
+
+
+                alert(
+                    "Please capture your current location before starting Safety Mode."
+                );
+
+
+            }
+
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+
+</html>

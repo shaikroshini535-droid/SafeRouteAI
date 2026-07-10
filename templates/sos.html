@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Emergency SOS - SafeRoute AI
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡 SafeRoute AI
+    </div>
+
+
+    <nav>
+
+        <a href="/dashboard">
+            Dashboard
+        </a>
+
+        <a href="/profile">
+            Emergency Contacts
+        </a>
+
+        <a href="/responder">
+            Responder
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<section class="safety-page">
+
+
+    <div class="safety-form-card">
+
+
+        <div class="safety-icon">
+            🚨
+        </div>
+
+
+        <p class="small-title">
+            IMMEDIATE EMERGENCY
+        </p>
+
+
+        <h1>
+            Emergency SOS
+        </h1>
+
+
+        <p class="safety-description">
+
+            Use this feature when you are in immediate danger.
+
+            Your available device location will be attached
+            to the emergency alert.
+
+        </p>
+
+
+
+        <form action="/sos"
+              method="POST"
+              id="sosForm">
+
+
+            <input
+                type="hidden"
+                name="latitude"
+                id="latitude"
+            >
+
+
+            <input
+                type="hidden"
+                name="longitude"
+                id="longitude"
+            >
+
+
+            <input
+                type="hidden"
+                name="accuracy"
+                id="accuracy"
+            >
+
+
+
+            <div class="location-capture-box">
+
+
+                <h3>
+                    📍 Emergency Location
+                </h3>
+
+
+                <p id="locationStatus">
+
+                    Waiting to capture your location...
+
+                </p>
+
+
+                <p id="accuracyStatus">
+
+                    Location accuracy not available yet.
+
+                </p>
+
+
+                <button
+                    type="button"
+                    class="location-button"
+                    onclick="captureEmergencyLocation()">
+
+                    📍 Capture Emergency Location
+
+                </button>
+
+
+            </div>
+
+
+
+            <button
+                type="submit"
+                class="emergency-button"
+                id="sosButton">
+
+                🚨 SEND EMERGENCY SOS
+
+            </button>
+
+
+        </form>
+
+
+
+        <div class="contact-note">
+
+            <strong>
+                Prototype Notice
+            </strong>
+
+
+            <p>
+
+                This prototype creates a critical alert
+                on the SafeRoute AI responder interface.
+
+                Direct police or emergency service communication
+                requires authorised integration.
+
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+</section>
+
+
+
+<script>
+
+
+function captureEmergencyLocation() {
+
+
+    const locationStatus =
+        document.getElementById("locationStatus");
+
+
+    const accuracyStatus =
+        document.getElementById("accuracyStatus");
+
+
+
+    locationStatus.innerHTML =
+
+        "⏳ Requesting the best available device location...";
+
+
+    accuracyStatus.innerHTML =
+
+        "Checking location accuracy...";
+
+
+
+    if (!navigator.geolocation) {
+
+
+        locationStatus.innerHTML =
+
+            "❌ Geolocation is not supported by this browser.";
+
+
+        accuracyStatus.innerHTML =
+
+            "Accuracy unavailable.";
+
+
+        return;
+
+    }
+
+
+
+    navigator.geolocation.getCurrentPosition(
+
+
+        function(position) {
+
+
+            const latitude =
+                position.coords.latitude;
+
+
+            const longitude =
+                position.coords.longitude;
+
+
+            const accuracy =
+                Math.round(position.coords.accuracy);
+
+
+
+            document.getElementById("latitude").value =
+                latitude;
+
+
+            document.getElementById("longitude").value =
+                longitude;
+
+
+            document.getElementById("accuracy").value =
+                accuracy;
+
+
+
+            locationStatus.innerHTML =
+
+                "✅ Emergency location captured successfully";
+
+
+            accuracyStatus.innerHTML =
+
+                "🎯 Reported accuracy: approximately ±"
+                + accuracy
+                + " meters";
+
+
+        },
+
+
+        function(error) {
+
+
+            let message;
+
+
+            if (error.code === 1) {
+
+                message =
+                    "Location permission was denied.";
+
+            }
+
+
+            else if (error.code === 2) {
+
+                message =
+                    "Device location is currently unavailable.";
+
+            }
+
+
+            else if (error.code === 3) {
+
+                message =
+                    "Location request timed out.";
+
+            }
+
+
+            else {
+
+                message =
+                    "Unable to capture emergency location.";
+
+            }
+
+
+
+            locationStatus.innerHTML =
+
+                "❌ " + message;
+
+
+            accuracyStatus.innerHTML =
+
+                "Accuracy unavailable.";
+
+
+        },
+
+
+        {
+
+            enableHighAccuracy: true,
+
+            timeout: 20000,
+
+            maximumAge: 0
+
+        }
+
+
+    );
+
+}
+
+
+
+document
+    .getElementById("sosForm")
+    .addEventListener(
+        "submit",
+        function(event) {
+
+
+            const latitude =
+                document.getElementById("latitude").value;
+
+
+            const longitude =
+                document.getElementById("longitude").value;
+
+
+
+            if (!latitude || !longitude) {
+
+
+                event.preventDefault();
+
+
+                alert(
+                    "Please capture your emergency location before sending SOS."
+                );
+
+
+            }
+
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+
+</html>

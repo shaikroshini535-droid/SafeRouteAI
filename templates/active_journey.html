@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Active Journey - SafeRoute AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% if journey %}
+    <meta http-equiv="refresh" content="15">
+    {% endif %}
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡 SafeRoute AI
+    </div>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/sos">Emergency SOS</a>
+        <a href="/logout">Logout</a>
+    </nav>
+
+</header>
+
+
+<section class="journey-page">
+
+    {% if journey %}
+
+    <div class="journey-container">
+
+        <p class="small-title">
+            ACTIVE SAFETY SESSION
+        </p>
+
+        <h1>🛡 Your Safe Journey</h1>
+
+
+        {% if journey['risk_level'] == 'NORMAL' %}
+
+        <div class="risk-banner normal-risk">
+
+            🟢 SAFETY MODE ACTIVE
+
+        </div>
+
+        {% elif journey['risk_level'] == 'MEDIUM' %}
+
+        <div class="risk-banner medium-risk">
+
+            🟠 MISSED SAFETY CHECK-IN — POSSIBLE RISK
+
+        </div>
+
+        {% else %}
+
+        <div class="risk-banner high-risk">
+
+            🔴 HIGH RISK — SAFETY CONFIRMATION STILL MISSING
+
+        </div>
+
+        {% endif %}
+
+
+        <div class="journey-details">
+
+            <div class="detail-row">
+
+                <span>👤 User</span>
+
+                <strong>
+                    {{ journey['user_name'] }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📍 Destination</span>
+
+                <strong>
+                    {{ journey['destination'] }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>⏰ Expected Safe Time</span>
+
+                <strong>
+                    {{ journey['expected_safe_time'].replace('T', ' ') }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📊 Journey Status</span>
+
+                <strong>
+                    {{ journey['status'] }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>⚠️ Risk Level</span>
+
+                <strong>
+                    {{ journey['risk_level'] }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📡 Location Status</span>
+
+                <strong>
+
+                    {% if journey['latitude'] and journey['longitude'] %}
+
+                    Last location captured
+
+                    {% else %}
+
+                    Location unavailable
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        {% if journey['latitude'] and journey['longitude'] %}
+
+        <a
+            href="https://www.google.com/maps?q={{ journey['latitude'] }},{{ journey['longitude'] }}"
+            target="_blank"
+            class="map-button">
+
+            📍 View Last Known Location
+
+        </a>
+
+        {% endif %}
+
+
+        <form action="/im-safe"
+              method="POST">
+
+            <button type="submit"
+                    class="safe-button">
+
+                ✅ I'M SAFE
+
+            </button>
+
+        </form>
+
+
+        <a href="/sos"
+           class="emergency-button journey-sos">
+
+            🚨 EMERGENCY SOS
+
+        </a>
+
+
+        <p class="refresh-text">
+
+            This page automatically refreshes every 15 seconds
+            to check the backend risk status.
+
+        </p>
+
+    </div>
+
+
+    {% else %}
+
+
+    <div class="journey-container empty-journey">
+
+        <div class="auth-icon">
+            🛡️
+        </div>
+
+        <h1>No Active Journey</h1>
+
+        <p>
+            You currently have no active safety session.
+        </p>
+
+        <a href="/start-safety"
+           class="primary-button">
+
+            Start Safety Mode
+
+        </a>
+
+    </div>
+
+
+    {% endif %}
+
+</section>
+
+</body>
+
+</html>

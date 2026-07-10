@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - SafeRoute AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡 SafeRoute AI
+    </div>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/profile">Emergency Contacts</a>
+        <a href="/responder">Responder</a>
+        <a href="/logout">Logout</a>
+    </nav>
+
+</header>
+
+
+<section class="dashboard-section">
+
+    <div class="dashboard-heading">
+
+        <div>
+
+            <p class="small-title">
+                PERSONAL SAFETY DASHBOARD
+            </p>
+
+            <h1>
+                Welcome, {{ session['user_name'] }} 👋
+            </h1>
+
+            <p>
+                Manage your safety journey and emergency support.
+            </p>
+
+        </div>
+
+        <div class="safety-status">
+
+            <span class="status-dot"></span>
+
+            Safety System Online
+
+        </div>
+
+    </div>
+
+
+    {% if active_journey %}
+
+    <div class="active-banner">
+
+        <div>
+
+            <p class="small-title">
+                CURRENT SAFETY STATUS
+            </p>
+
+            <h2>
+                🛡 Safety Journey Active
+            </h2>
+
+            <p>
+                You are travelling to
+                <strong>{{ active_journey['destination'] }}</strong>
+            </p>
+
+            <p>
+                Current Risk Level:
+                <strong>{{ active_journey['risk_level'] }}</strong>
+            </p>
+
+        </div>
+
+        <a href="/active-journey"
+           class="primary-button">
+
+            View Active Journey
+
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="user-safe-banner">
+
+        <div class="safe-banner-icon">
+            🟢
+        </div>
+
+        <div>
+
+            <p class="small-title">
+                CURRENT SAFETY STATUS
+            </p>
+
+            <h2>
+                No Active Safety Journey
+            </h2>
+
+            <p>
+                Before travelling alone, start Safety Mode
+                and set your expected safe arrival time.
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="main-action-grid">
+
+        <div class="action-card safety-card">
+
+            <div class="action-icon">
+                🛡️
+            </div>
+
+            <h2>Start Safety Mode</h2>
+
+            <p>
+                Travelling alone? Set your destination and
+                expected safe arrival time.
+            </p>
+
+            {% if active_journey %}
+
+            <a href="/active-journey"
+               class="card-button">
+
+                View Current Journey
+
+            </a>
+
+            {% else %}
+
+            <a href="/start-safety"
+               class="card-button">
+
+                Start Safe Journey
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="action-card emergency-card">
+
+            <div class="action-icon">
+                🚨
+            </div>
+
+            <h2>Emergency SOS</h2>
+
+            <p>
+                In immediate danger? Send an emergency
+                SOS without waiting for the safety timer.
+            </p>
+
+            <a href="/sos"
+               class="emergency-button">
+
+                SEND EMERGENCY SOS
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <h2 class="section-title">
+        Your Safety Information
+    </h2>
+
+
+    <div class="tool-grid">
+
+
+        <div class="tool-card">
+
+            <span>📞</span>
+
+            <h3>Trusted Contacts</h3>
+
+            <p>
+                You currently have
+                <strong>{{ contacts_count }}</strong>
+                trusted emergency contact(s).
+            </p>
+
+            <a href="/profile">
+                Manage Contacts
+            </a>
+
+        </div>
+
+
+        <div class="tool-card clickable-tool"
+             onclick="toggleTool('locationInfo')">
+
+            <span>📍</span>
+
+            <h3>Location Safety</h3>
+
+            <p>
+                Check how your location is used for safety.
+            </p>
+
+            <button class="tool-action-button">
+                View Location Information
+            </button>
+
+            <div class="tool-extra-info"
+                 id="locationInfo">
+
+                <h4>📍 Your Location Safety</h4>
+
+                <p>
+                    SafeRoute AI captures your available location
+                    only when you start Safety Mode or activate SOS.
+                </p>
+
+                <p>
+                    The last successfully captured location can help
+                    provide safety context if your check-in is missed.
+                </p>
+
+                <strong>
+                    Browser location permission must be enabled.
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="tool-card clickable-tool"
+             onclick="toggleTool('checkinInfo')">
+
+            <span>⏰</span>
+
+            <h3>Safety Check-In</h3>
+
+            <p>
+                Understand what to do after reaching safely.
+            </p>
+
+            <button class="tool-action-button">
+                View Check-In Guide
+            </button>
+
+            <div class="tool-extra-info"
+                 id="checkinInfo">
+
+                <h4>✅ After You Reach Safely</h4>
+
+                <p>
+                    Open your Active Journey and press
+                    <strong>I'M SAFE</strong>.
+                </p>
+
+                <p>
+                    This closes your active safety journey and
+                    confirms that you reached safely.
+                </p>
+
+                <p>
+                    If the expected safe time passes without your
+                    confirmation, the system identifies a missed
+                    safety check-in.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="tool-card clickable-tool"
+             onclick="toggleTool('dangerInfo')">
+
+            <span>🚨</span>
+
+            <h3>Immediate Danger</h3>
+
+            <p>
+                Know when you should use Emergency SOS.
+            </p>
+
+            <button class="tool-action-button danger-tool-button">
+                View Emergency Guidance
+            </button>
+
+            <div class="tool-extra-info"
+                 id="dangerInfo">
+
+                <h4>🚨 When Should I Use SOS?</h4>
+
+                <p>
+                    Use Emergency SOS when you feel you are in
+                    immediate danger and need urgent assistance.
+                </p>
+
+                <p>
+                    Do not wait for your expected safe time or
+                    missed check-in detection.
+                </p>
+
+                <a href="/sos"
+                   class="mini-sos-button">
+
+                    Open Emergency SOS
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="tool-card clickable-tool"
+             onclick="toggleTool('travelInfo')">
+
+            <span>🛡️</span>
+
+            <h3>Before You Travel</h3>
+
+            <p>
+                View your pre-journey safety checklist.
+            </p>
+
+            <button class="tool-action-button">
+                View Safety Checklist
+            </button>
+
+            <div class="tool-extra-info"
+                 id="travelInfo">
+
+                <h4>🛡️ Safety Checklist</h4>
+
+                <p>✓ Add at least one trusted contact.</p>
+
+                <p>✓ Enable browser location permission.</p>
+
+                <p>✓ Enter your correct destination.</p>
+
+                <p>✓ Set a realistic expected safe arrival time.</p>
+
+                <p>✓ Press I'M SAFE after reaching.</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="tool-card">
+
+            <span>👮</span>
+
+            <h3>Responder Monitoring</h3>
+
+            <p>
+                View escalated safety cases and critical
+                emergency alerts.
+            </p>
+
+            <a href="/responder">
+                Open Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+
+function toggleTool(toolId) {
+
+    const selectedTool =
+        document.getElementById(toolId);
+
+    const allTools =
+        document.querySelectorAll(".tool-extra-info");
+
+
+    allTools.forEach(function(tool) {
+
+        if (tool.id !== toolId) {
+
+            tool.style.display = "none";
+
+        }
+
+    });
+
+
+    if (selectedTool.style.display === "block") {
+
+        selectedTool.style.display = "none";
+
+    }
+
+    else {
+
+        selectedTool.style.display = "block";
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>

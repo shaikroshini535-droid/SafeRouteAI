@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Emergency Contacts - SafeRoute AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡 SafeRoute AI
+    </div>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/responder">Responder</a>
+        <a href="/logout">Logout</a>
+    </nav>
+
+</header>
+
+
+<section class="profile-page">
+
+    <div class="profile-heading">
+
+        <p class="small-title">
+            TRUSTED SAFETY NETWORK
+        </p>
+
+        <h1>📞 Emergency Contacts</h1>
+
+        <p>
+            Add, edit or delete trusted family members and friends.
+        </p>
+
+    </div>
+
+
+    <div class="profile-grid">
+
+
+        <div class="contact-form-card">
+
+            <h2>Add Trusted Contact</h2>
+
+            <p>
+                Save a trusted person's details for your
+                safety profile.
+            </p>
+
+
+            <form action="/add-contact" method="POST">
+
+                <label>Contact Name</label>
+
+                <input
+                    type="text"
+                    name="contact_name"
+                    placeholder="Example: Mother"
+                    required
+                >
+
+
+                <label>Phone Number</label>
+
+                <input
+                    type="tel"
+                    name="contact_phone"
+                    placeholder="Example: 9876543210"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    title="Enter a valid 10 digit phone number"
+                    required
+                >
+
+
+                <button type="submit"
+                        class="full-button">
+
+                    + Add Emergency Contact
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <div class="contacts-card">
+
+            <h2>Your Trusted Contacts</h2>
+
+
+            {% if contacts %}
+
+
+                {% for contact in contacts %}
+
+                <div class="contact-item">
+
+                    <div class="contact-avatar">
+                        👤
+                    </div>
+
+
+                    <div style="width: 100%;">
+
+                        <form
+                            action="/edit-contact/{{ contact['id'] }}"
+                            method="POST">
+
+
+                            <label>Contact Name</label>
+
+                            <input
+                                type="text"
+                                name="contact_name"
+                                value="{{ contact['contact_name'] }}"
+                                required
+                            >
+
+
+                            <label>Phone Number</label>
+
+                            <input
+                                type="tel"
+                                name="contact_phone"
+                                value="{{ contact['contact_phone'] }}"
+                                pattern="[0-9]{10}"
+                                maxlength="10"
+                                title="Enter a valid 10 digit phone number"
+                                required
+                            >
+
+
+                            <button
+                                type="submit"
+                                class="full-button">
+
+                                ✏️ Update Contact
+
+                            </button>
+
+                        </form>
+
+
+                        <form
+                            action="/delete-contact/{{ contact['id'] }}"
+                            method="POST"
+                            onsubmit="return confirm('Are you sure you want to delete this contact?');">
+
+
+                            <button
+                                type="submit"
+                                class="delete-contact-button">
+
+                                🗑️ Delete Contact
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+            {% else %}
+
+
+            <div class="empty-contacts">
+
+                <div class="auth-icon">
+                    📞
+                </div>
+
+                <h3>No Emergency Contacts</h3>
+
+                <p>
+                    Add your first trusted contact using the form.
+                </p>
+
+            </div>
+
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <div class="contact-note">
+
+        <strong>Prototype Scope</strong>
+
+        <p>
+            Contact details are stored in the prototype database.
+            Real SMS or notification delivery requires an approved
+            messaging service integration.
+        </p>
+
+    </div>
+
+</section>
+
+</body>
+
+</html>

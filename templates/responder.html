@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Responder Dashboard - SafeRoute AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        🛡 SafeRoute AI
+    </div>
+
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/profile">Emergency Contacts</a>
+        <a href="/responder">Responder</a>
+        <a href="/logout">Logout</a>
+    </nav>
+
+</header>
+
+
+<section class="responder-page">
+
+    <div class="responder-heading">
+
+        <div>
+
+            <p class="small-title">
+                SAFETY RESPONSE MONITORING
+            </p>
+
+            <h1>
+                👮 Responder Dashboard
+            </h1>
+
+            <p>
+                Review emergency alerts and escalated
+                missed safety check-ins.
+            </p>
+
+        </div>
+
+        <div class="response-live-status">
+            <span class="status-dot"></span>
+            Monitoring Active
+        </div>
+
+    </div>
+
+
+    <div class="priority-guide">
+
+        <div class="priority-guide-item">
+
+            <span class="priority-critical">
+                CRITICAL
+            </span>
+
+            <p>
+                Immediate SOS — highest response priority
+            </p>
+
+        </div>
+
+
+        <div class="priority-guide-item">
+
+            <span class="priority-high">
+                HIGH
+            </span>
+
+            <p>
+                Extended missed safety check-in
+            </p>
+
+        </div>
+
+
+        <div class="priority-guide-item">
+
+            <span class="priority-medium">
+                MEDIUM
+            </span>
+
+            <p>
+                Initial missed safety check-in
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <h2 class="responder-section-title">
+        🚨 Critical Emergency Alerts
+    </h2>
+
+
+    {% if alerts %}
+
+        {% for alert in alerts %}
+
+        <div class="responder-alert-card critical-alert-card">
+
+            <div class="responder-card-top">
+
+                <div>
+
+                    <span class="critical-badge">
+                        🚨 CRITICAL
+                    </span>
+
+                    <h2>
+                        Emergency SOS
+                    </h2>
+
+                </div>
+
+
+                <div class="risk-score critical-score">
+
+                    <span>PRIORITY SCORE</span>
+
+                    <strong>
+                        100/100
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="responder-details-grid">
+
+                <div>
+                    <span>User</span>
+                    <strong>
+                        {{ alert['user_name'] }}
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>Alert Type</span>
+                    <strong>
+                        {{ alert['alert_type'] }}
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>Risk Level</span>
+                    <strong class="critical-text">
+                        {{ alert['risk_level'] }}
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>Case Status</span>
+                    <strong>
+                        {{ alert['status'] }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="location-response-box">
+
+                <h3>
+                    📍 Last Captured Location
+                </h3>
+
+
+                {% if alert['latitude'] and alert['longitude'] %}
+
+                <p>
+                    Latitude:
+                    <strong>
+                        {{ alert['latitude'] }}
+                    </strong>
+                </p>
+
+                <p>
+                    Longitude:
+                    <strong>
+                        {{ alert['longitude'] }}
+                    </strong>
+                </p>
+
+
+                <a
+                    href="https://www.google.com/maps?q={{ alert['latitude'] }},{{ alert['longitude'] }}"
+                    target="_blank"
+                    class="map-location-button">
+
+                    📍 View Location on Google Maps
+
+                </a>
+
+
+                {% else %}
+
+                <p>
+                    Location was not available when the
+                    emergency alert was created.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if alert['status'] == 'WAITING' %}
+
+            <form
+                action="/accept-alert/{{ alert['id'] }}"
+                method="POST">
+
+                <button
+                    type="submit"
+                    class="accept-case-button">
+
+                    ✓ Accept Emergency Case
+
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <div class="accepted-case-message">
+
+                ✓ CASE ACCEPTED — RESPONSE IN PROGRESS
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+    <div class="responder-empty-state">
+
+        <span>✅</span>
+
+        <h3>
+            No Critical SOS Alerts
+        </h3>
+
+        <p>
+            No immediate emergency alerts are currently available.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+
+    <h2 class="responder-section-title">
+        ⚠️ Missed Safety Check-In Cases
+    </h2>
+
+
+    {% if journeys %}
+
+        {% for journey in journeys %}
+
+
+        <div class="responder-alert-card
+                    {% if journey['risk_level'] == 'HIGH' %}
+                    high-alert-card
+                    {% else %}
+                    medium-alert-card
+                    {% endif %}">
+
+
+            <div class="responder-card-top">
+
+                <div>
+
+
+                    {% if journey['risk_level'] == 'HIGH' %}
+
+                    <span class="high-badge">
+                        🔴 HIGH RISK
+                    </span>
+
+                    {% else %}
+
+                    <span class="medium-badge">
+                        🟠 MEDIUM RISK
+                    </span>
+
+                    {% endif %}
+
+
+                    <h2>
+                        Missed Safety Check-In
+                    </h2>
+
+                </div>
+
+
+                {% if journey['risk_level'] == 'HIGH' %}
+
+                <div class="risk-score high-score">
+
+                    <span>PROTOTYPE RISK SCORE</span>
+
+                    <strong>
+                        85/100
+                    </strong>
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="risk-score medium-score">
+
+                    <span>PROTOTYPE RISK SCORE</span>
+
+                    <strong>
+                        55/100
+                    </strong>
+
+                </div>
+
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="responder-details-grid">
+
+
+                <div>
+
+                    <span>User</span>
+
+                    <strong>
+                        {{ journey['user_name'] }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>Destination</span>
+
+                    <strong>
+                        {{ journey['destination'] }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>Expected Safe Time</span>
+
+                    <strong>
+                        {{ journey['expected_safe_time'] }}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>Risk Level</span>
+
+                    <strong>
+                        {{ journey['risk_level'] }}
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="location-response-box">
+
+                <h3>
+                    📍 Last Known Location
+                </h3>
+
+
+                {% if journey['latitude'] and journey['longitude'] %}
+
+
+                <p>
+
+                    Latitude:
+
+                    <strong>
+                        {{ journey['latitude'] }}
+                    </strong>
+
+                </p>
+
+
+                <p>
+
+                    Longitude:
+
+                    <strong>
+                        {{ journey['longitude'] }}
+                    </strong>
+
+                </p>
+
+
+                <a
+                    href="https://www.google.com/maps?q={{ journey['latitude'] }},{{ journey['longitude'] }}"
+                    target="_blank"
+                    class="map-location-button">
+
+                    📍 View Location on Google Maps
+
+                </a>
+
+
+                {% else %}
+
+
+                <p>
+
+                    No location was captured for this journey.
+
+                </p>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+            <form
+                action="/accept-journey/{{ journey['id'] }}"
+                method="POST">
+
+
+                <button
+                    type="submit"
+                    class="accept-case-button">
+
+                    ✓ Accept Safety Case
+
+                </button>
+
+
+            </form>
+
+
+        </div>
+
+
+        {% endfor %}
+
+
+    {% else %}
+
+
+    <div class="responder-empty-state">
+
+        <span>
+            🛡️
+        </span>
+
+        <h3>
+            No Missed Safety Check-Ins
+        </h3>
+
+        <p>
+            No escalated safety journeys currently require review.
+        </p>
+
+    </div>
+
+
+    {% endif %}
+
+
+    <div class="prototype-score-note">
+
+        <strong>
+            Prototype Risk Scoring
+        </strong>
+
+        <p>
+            Current risk scores demonstrate rule-based case
+            prioritisation. Future AI risk scoring can analyse
+            multiple journey and behavioural safety signals
+            for dynamic risk assessment.
+        </p>
+
+    </div>
+
+</section>
+
+
+</body>
+
+</html>
