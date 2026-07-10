@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, session
 import sqlite3
 from datetime import datetime, timedelta
+import os
 
 
 app = Flask(__name__)
@@ -8,7 +9,7 @@ app = Flask(__name__)
 app.secret_key = "saferoute_ai_hackathon_secret_key"
 
 DATABASE = "database/saferoute.db"
-
+os.makedirs("database", exist_ok=True)
 
 # ---------------- DATABASE CONNECTION ---------------- #
 
